@@ -16,11 +16,11 @@ Each MQTT message the display publishes is exported as it arrives: there's no po
 | `glow.signal.rssi` | dBm | Signal strength between the display and the meters |
 | `glow.signal.lqi` | – | Link quality between the display and the meters |
 
-All metrics are gauges, exported once per message and never repeated. The display publishes electricity roughly every 10 seconds, but gas, which comes from a battery-powered meter, only about every 30 minutes. In Datadog, join sparse points with `.fill(linear)`, or e.g. `.fill(last, 3600)` for gas.
+All metrics are gauges, exported once per message and never repeated. The display publishes every message type about every 10 seconds, but a gas message often repeats the previous one's timestamp: messages whose timestamp isn't newer than the last one seen for the same meter are dropped, so gas is exported roughly every 30 seconds. If a gap in the data bothers you, join points in Datadog with `.fill(linear)`.
 
-There's no live gas metric: the display always reports gas power as zero. To approximate gas power, take the rate of `energy.meter.gas`, e.g. in Datadog `per_second(energy.meter.gas) * 3600000` for watts, averaged over each meter update.
+There's no live gas metric: the display doesn't report gas power. To approximate it, take the rate of `energy.meter.gas`, e.g. in Datadog `per_second(energy.meter.gas) * 3600000` for watts. The gas meter's cumulative reading moves in steps, so this is coarse.
 
-Messages whose timestamp isn't newer than the last one seen for the same meter (e.g. a retained message replayed on reconnect) are dropped.
+Units are attached to each metric, but the Datadog Agent doesn't carry OTLP units into Datadog's metric metadata: set them in Datadog under Metrics → Summary.
 
 ## Getting started
 

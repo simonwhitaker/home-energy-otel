@@ -157,3 +157,55 @@ func TestParseGlowMessageHonoursCustomTopicPrefix(t *testing.T) {
 		t.Fatalf("unexpected meter/device: %q/%q", msg.Meter, msg.Device)
 	}
 }
+
+// The real_* fixtures were captured from a Glow display (firmware v2.0.2,
+// SMETS2) with identifiers blanked.
+
+func TestParseRealGlowElectricityMessage(t *testing.T) {
+	msg, err := ParseGlowMessage("glow/ABCDEF012345/SENSOR/electricitymeter", fixture(t, "real_electricitymeter.json"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if want := time.Date(2026, 11, 30, 13, 59, 56, 0, time.UTC); !msg.Timestamp.Equal(want) {
+		t.Errorf("expected timestamp %v, got %v", want, msg.Timestamp)
+	}
+	assertReadings(t, msg.Readings, map[string]float64{
+		"energy.live.electricity":            1079,
+		"energy.meter.electricity":           38140.480,
+		"energy.unit_rate.electricity":       0.26390,
+		"energy.standing_charge.electricity": 0.44200,
+	})
+}
+
+func TestParseRealGlowGasMessage(t *testing.T) {
+	// Real gas messages carry no power block and add volume fields.
+	msg, err := ParseGlowMessage("glow/ABCDEF012345/SENSOR/gasmeter", fixture(t, "real_gasmeter.json"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if want := time.Date(2026, 11, 30, 13, 59, 40, 0, time.UTC); !msg.Timestamp.Equal(want) {
+		t.Errorf("expected timestamp %v, got %v", want, msg.Timestamp)
+	}
+	assertReadings(t, msg.Readings, map[string]float64{
+		"energy.meter.gas":           86707.141,
+		"energy.unit_rate.gas":       0.08440,
+		"energy.standing_charge.gas": 0.28390,
+	})
+}
+
+func TestParseRealGlowStateMessage(t *testing.T) {
+	msg, err := ParseGlowMessage("glow/ABCDEF012345/STATE", fixture(t, "real_state.json"))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if want := time.Date(2026, 11, 30, 14, 0, 8, 0, time.UTC); !msg.Timestamp.Equal(want) {
+		t.Errorf("expected timestamp %v, got %v", want, msg.Timestamp)
+	}
+	assertReadings(t, msg.Readings, map[string]float64{
+		"glow.signal.rssi": -50,
+		"glow.signal.lqi":  200,
+	})
+}
