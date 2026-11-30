@@ -11,6 +11,7 @@ Each MQTT message the display publishes is exported as it arrives: there's no po
 | `energy.live.electricity` | W | Instantaneous electricity import power |
 | `energy.meter.electricity` | kWh | Cumulative electricity import |
 | `energy.meter.gas` | kWh | Cumulative gas import |
+| `energy.meter.gas_volume` | m³ | Cumulative gas import volume, on firmware that reports it |
 | `energy.unit_rate.electricity` / `.gas` | GBP/kWh | Unit rate, when the supplier has sent one |
 | `energy.standing_charge.electricity` / `.gas` | GBP/day | Standing charge, when the supplier has sent one |
 | `glow.signal.rssi` | dBm | Signal strength between the display and the meters |

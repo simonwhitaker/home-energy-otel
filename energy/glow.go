@@ -53,7 +53,10 @@ type glowMeterPayload struct {
 	Energy    struct {
 		Import struct {
 			Cumulative *float64 `json:"cumulative"`
-			Price      struct {
+			// Gas only, and not on every firmware.
+			CumulativeVol      *float64 `json:"cumulativevol"`
+			CumulativeVolUnits string   `json:"cumulativevolunits"`
+			Price              struct {
 				UnitRate       *float64 `json:"unitrate"`
 				StandingCharge *float64 `json:"standingcharge"`
 			} `json:"price"`
@@ -113,6 +116,11 @@ func ParseGlowMessage(topic string, payload []byte) (GlowMessage, error) {
 		} else {
 			// Gas power is always zero from the display, so it isn't reported.
 			msg.Readings = appendIfSet(msg.Readings, MeterGas, imp.Cumulative, 1)
+			// Volume has always been m3 in practice; skip anything else rather
+			// than mislabel it.
+			if imp.CumulativeVolUnits == "" || imp.CumulativeVolUnits == "m3" {
+				msg.Readings = appendIfSet(msg.Readings, MeterGasVolume, imp.CumulativeVol, 1)
+			}
 			msg.Readings = appendIfSet(msg.Readings, UnitRateGas, imp.Price.UnitRate, 1)
 			msg.Readings = appendIfSet(msg.Readings, StandingChargeGas, imp.Price.StandingCharge, 1)
 		}

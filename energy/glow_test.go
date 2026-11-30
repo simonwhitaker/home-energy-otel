@@ -190,8 +190,21 @@ func TestParseRealGlowGasMessage(t *testing.T) {
 	}
 	assertReadings(t, msg.Readings, map[string]float64{
 		"energy.meter.gas":           86707.141,
+		"energy.meter.gas_volume":    7727.473,
 		"energy.unit_rate.gas":       0.08440,
 		"energy.standing_charge.gas": 0.28390,
+	})
+}
+
+func TestParseGlowGasMessageSkipsVolumeInUnexpectedUnits(t *testing.T) {
+	payload := `{"gasmeter":{"timestamp":"2026-11-30T13:59:40Z","energy":{"import":{"cumulative":86707.141,"cumulativevol":272893.1,"cumulativevolunits":"ft3","price":{"unitrate":null,"standingcharge":null}}}}}`
+	msg, err := ParseGlowMessage("glow/ABCDEF012345/SENSOR/gasmeter", []byte(payload))
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	assertReadings(t, msg.Readings, map[string]float64{
+		"energy.meter.gas": 86707.141,
 	})
 }
 
