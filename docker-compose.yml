@@ -32,7 +32,14 @@ services:
       - "1883:1883"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-      - ./mosquitto/passwd:/mosquitto/config/passwd:ro
+      # Fail if the password file is missing, instead of letting Docker
+      # create an empty directory in its place.
+      - type: bind
+        source: ./mosquitto/passwd
+        target: /mosquitto/config/passwd
+        read_only: true
+        bind:
+          create_host_path: false
       - mosquitto_data:/mosquitto/data
     restart: unless-stopped
     logging:
