@@ -1,0 +1,1 @@
+{"electricitymeter":{"timestamp":"2026-11-30T13:59:56Z","energy":{"export":{"cumulative":0.000,"units":"kWh"},"import":{"cumulative":38140.480,"day":44.782,"week":44.782,"month":756.920,"units":"kWh","mpan":"0000000000","supplier":"Octopus Energy","price":{"unitrate":0.26390,"standingcharge":0.44200}}},"power":{"value":1.079,"units":"kW"}}}
